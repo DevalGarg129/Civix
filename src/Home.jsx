@@ -3,16 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from "react-helmet-async";
 import "./Home.css";
 import { motion } from "framer-motion";
-import Switch from "./DarkModeToggle";
 import { useAuth, useUser, SignInButton, SignUpButton, UserButton } from "@clerk/clerk-react";
 import { toast, ToastContainer } from 'react-toastify';
-import Navbar from "./components/Navbar";
 
 import TestimonialCarousel from "./components/TestimonialCarousel";
 import {  AnimatePresence } from "framer-motion";
 import favv from './favv.svg';
-
-
 
 function Home() {
   const [activeFaq, setActiveFaq] = useState(null);
@@ -584,9 +580,6 @@ const questions = [
                   {testimonial.category}
                 </div>
               </div>
-
-              
-
               <div className="relative mb-6">
                 <div className="w-12 h-12 bg-gradient-to-br from-emerald-100 to-teal-100 dark:from-emerald-800/50 dark:to-teal-800/50 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
                   <svg 

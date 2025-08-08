@@ -12,12 +12,12 @@
     "eject": "react-scripts eject"
   },
   "dependencies": {
-    "@clerk/clerk-react": "^5.32.3",
+    "@clerk/clerk-react": "^5.38.1",
     "@fortawesome/free-solid-svg-icons": "^6.7.2",
     "@fortawesome/react-fontawesome": "^0.2.2",
     "axios": "^1.10.0",
     "bcryptjs": "^3.0.2",
-    "framer-motion": "^12.18.1",
+    "framer-motion": "^12.23.12",
     "jsonwebtoken": "^9.0.2",
     "jwt-decode": "^4.0.0",
     "lucide-react": "^0.516.0",
@@ -27,7 +27,7 @@
     "react-helmet-async": "^2.0.5",
     "react-hot-toast": "^2.5.2",
     "react-icons": "^5.5.0",
-    "react-router-dom": "^7.6.3",
+    "react-router-dom": "^7.7.1",
     "react-scripts": "^5.0.1",
     "react-toastify": "^11.0.5",
     "styled-components": "^6.1.19",

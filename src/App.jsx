@@ -1,4 +1,3 @@
-import React, { useEffect, useState } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { SignIn, SignUp, useAuth } from '@clerk/clerk-react';
@@ -39,6 +38,12 @@ const App = () => {
   const { isSignedIn } = useAuth();
   const location = useLocation();
   
+  const pageVariants = {
+    initial: { opacity: 0, y: 20},
+    animate: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" }},
+    exit: { opacity: 0, y: -20, transition: { duration: 0.3, ease: "easeIn" }}
+  };
+
   return (
     <>
       <ScrollToTop />
@@ -141,17 +146,4 @@ const App = () => {
 };
 
 export default App;
-// import ChatBot from './components/Chatbot';
 
-// // Add this to your Layout component's return statement
-// function Layout({ children }) {
-//   return (
-//     <div className="relative min-h-screen">
-//       {/* Your existing layout code */}
-//       {children}
-
-//       {/* Add the ChatBot component at the end */}
-//       <ChatBot />
-//     </div>
-//   );
-// }
