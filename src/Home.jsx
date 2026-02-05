@@ -9,8 +9,11 @@ import { toast, ToastContainer } from 'react-toastify';
 import Navbar from "./components/Navbar";
 
 import TestimonialCarousel from "./components/TestimonialCarousel";
-import {  AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 import favv from './favv.svg';
+import EnhancedQRCode from "./components/EnhancedQRCode";
+import ProfileCompletionBanner from "./components/ProfileCompletionBanner";
+import useProfileStatus from "./hooks/useProfileStatus";
 
 
 
@@ -20,6 +23,7 @@ function Home() {
   const navigate = useNavigate();
   const { isSignedIn, signOut } = useAuth();
   const { user } = useUser();
+  const { isProfileComplete, isLoading: profileLoading } = useProfileStatus();
 
   useEffect(() => {
     const animateOnScroll = () => {
@@ -36,6 +40,16 @@ function Home() {
     animateOnScroll();
     return () => window.removeEventListener("scroll", animateOnScroll);
   }, []);
+
+  // Redirect incomplete profiles to profile-setup
+  useEffect(() => {
+    // Check if profile was just submitted to prevent redirect loop
+    const profileJustSubmitted = sessionStorage.getItem('profileJustSubmitted') === 'true';
+    
+    if (isSignedIn && !profileLoading && !isProfileComplete && !profileJustSubmitted) {
+      navigate('/profile-setup');
+    }
+  }, [isSignedIn, profileLoading, isProfileComplete, navigate]);
 
   const handleLogout = async () => {
     try {
@@ -284,87 +298,110 @@ const questions = [
 
 
       <main className="flex-1">
+        {/* Profile Completion Banner */}
+        <ProfileCompletionBanner />
+        
         <section className="py-2 md:py-4 lg:py-6 xl:py-8">
           <div className="container px-4 md:px-6">
             <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px] items-center min-h-[calc(100vh-8rem)]">
               <div className="flex flex-col justify-center space-y-6 animate-on-scroll">
-                <div className="flex flex-col justify-center items-center">
-                  {/* <div className="inline-block">
-                    <span className="px-3 py-1 text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200 rounded-full">
-                      🏛️ Civic Engagement Platform
-                    </span>
-                  </div> */}
-                  <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none leading-tight col">
-                    Report Local Issues. <br />
-                    <span className="text-emerald-500 bg-gradient-to-r from-emerald-500 to-teal-500 bg-clip-text text-transparent">
-                      Make Your City Better.
-                    </span>
-                  </h1>
-                  <p className="max-w-[600px] text-muted-foreground md:text-xl leading-relaxed">
-                    Civix helps citizens report and track local civic issues like potholes, broken lights, and garbage collection problems. Join thousands making their communities better.
-                  </p>
-                </div>
-                <div className="flex flex-col justify-center items-center gap-3 min-[400px]:flex-row">
-                  <button
-                    className="flex h-12 items-center justify-center rounded-lg bg-emerald-500 px-6 py-3 text-sm font-medium text-white transition-all hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 duration-300 shadow-lg hover:shadow-xl hover:scale-[1.02] group"
-                    onClick={() => navigate('/signup')}
-                  >
-                    Get Started
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1"
-                    >
-                      <path d="M5 12h14" />
-                      <path d="m12 5 7 7-7 7" />
-                    </svg>
-                  </button>
-                  <button
-                    className="flex h-12 items-center justify-center rounded-lg border border-gray-300 dark:border-gray-600 px-6 py-3 text-sm font-medium transition-all hover:bg-gray-50 dark:hover:bg-gray-800 duration-300 group"
-                    onClick={() => {
-                      document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="mr-2 h-4 w-4"
-                    >
-                      <polygon points="5,3 19,12 5,21" />
-                    </svg>
-                    Watch Demo
-                  </button>
-                </div>
-                <div className="flex items-center justify-center gap-4 pt-0">
-                  <div className="flex items-center gap-1">
-                    <div className="flex">
-                      {[...Array(5)].map((_, i) => (
-                        <svg key={i} className="w-4 h-4 text-yellow-400 fill-current" viewBox="0 0 20 20">
-                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                        </svg>
-                      ))}
-                    </div>
-                    <span className="text-sm text-muted-foreground ml-2">4.8/5 from 2,500+ users</span>
-                  </div>
-                </div>
+                <div className="w-full bg-white dark:bg-gray-900 pt-8 md:pt-12">
+      <div className="max-w-6xl mx-auto px-6 flex flex-col items-center gap-12">
+        
+        {/* Text + Buttons + Stars */}
+        <div className="flex flex-col items-start text-left max-w-[600px] gap-6">
+         <motion.h1
+  initial={{ opacity: 0, y: 30 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ duration: 0.7 }}
+  className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl leading-tight"
+>
+  Report Local Issues. <br />
+  <span className="bg-gradient-to-r from-emerald-500 to-teal-500 bg-clip-text text-transparent">
+    Make Your City Better.
+  </span>
+</motion.h1>
+
+          <p className="text-muted-foreground md:text-xl leading-relaxed">
+            Civix helps citizens report and track local civic issues like potholes,
+            broken lights, and garbage collection problems. Join thousands making their
+            communities better.
+          </p>
+
+          {/* Buttons aligned with text */}
+          <nav aria-label="primary actions" className="flex flex-col sm:flex-row gap-4">
+            <button
+              className="flex h-12 items-center justify-center rounded-lg bg-emerald-500 px-6 py-3 text-sm font-medium text-white transition-all hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 duration-300 shadow-lg hover:shadow-xl hover:scale-[1.02] group"
+              onClick={() => navigate('/signup')}
+            >
+              Get Started
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1"
+              >
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </button>
+
+        <button
+          className="flex h-12 items-center justify-center rounded-lg border border-gray-300 dark:border-gray-600 px-6 py-3 text-sm font-medium transition-all hover:bg-gray-50 dark:hover:bg-gray-800 duration-300 group"
+          onClick={() => {
+            document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });
+          }}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="mr-2 h-4 w-4"
+          >
+            <polygon points="5,3 19,12 5,21" />
+          </svg>
+          Watch Demo
+        </button>
+      </nav>
+
+      {/* ⭐ Rating just below buttons */}
+      <div className="flex items-center gap-1 mt-4">
+        <div className="flex">
+          {[...Array(5)].map((_, i) => (
+            <svg
+              key={i}
+              className="w-4 h-4 text-yellow-400 fill-current"
+              viewBox="0 0 20 20"
+            >
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+            </svg>
+          ))}
+        </div>
+        <span className="text-sm text-muted-foreground ml-2">
+          4.8/5 from 2,500+ users
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
               </div>
               <div className="flex items-center justify-center animate-on-scroll">
                 <div className="relative w-full max-w-[400px] aspect-[4/3] overflow-hidden rounded-xl border shadow-2xl transition-all duration-500 hover:shadow-3xl hover:scale-[1.02] bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900">
-                  <img src="pexels.jpg" alt="Civix App Interface showing issue reporting" className="object-cover w-full h-full" loading="lazy" />
+                  <img src="pexels.jpg" alt="Civix App Interface showing issue reporting" className="shadow-lg object-cover w-full h-full transform transition-transform duration-500 hover:scale-105 hover:rotate-1" loading="lazy" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent"></div>
                   <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm rounded-lg px-3 py-1">
                     <span className="text-xs font-medium text-gray-700">✅ Live Demo</span>
@@ -737,7 +774,7 @@ const questions = [
                 >
                   {faq.answer}
                 </motion.p>
-                {faq.media && (
+                {/* {faq.media && (
                   <img
                     src={faq.media}
                     alt="FAQ explainer"
@@ -745,7 +782,7 @@ const questions = [
                     style={{ pointerEvents: "none" }}
                     loading="lazy"
                   />
-                )}
+                )} */}
               </motion.div>
             )}
           </AnimatePresence>
@@ -846,29 +883,7 @@ const questions = [
               </div>
 
               <div className="hidden lg:flex items-center justify-end animate-on-scroll px-6">
-                <div className="relative w-full max-w-sm">
-
-                  {/* QR Card */}
-                  <div className="flex flex-col items-center justify-center bg-white dark:bg-[#111827] border rounded-xl shadow-xl transition-transform duration-500 hover:scale-[1.02] hover:shadow-2xl p-6">
-                    <img
-                      src="/downloadCivixQrCode.png"
-                      alt="Download Civix App QR Code"
-                      className="w-48 h-48 object-contain mb-4"
-                      loading="lazy"
-                    />
-                    <p className="text-center text-sm font-medium text-gray-800 dark:text-gray-300">
-                      Civix App on Mobile
-                    </p>
-                  </div>
-
-                  {/* Floating Icon */}
-                  <div className="absolute -bottom-5 -left-5 h-16 w-16 rounded-lg border bg-white dark:bg-[#111827] p-2 shadow-lg transition-transform duration-300 hover:scale-110">
-                    <div className="flex items-center justify-center h-full w-full rounded bg-emerald-100 dark:bg-emerald-900">
-                      <img src={favv} alt="" style={{width : "35px"}} />
-                    </div>
-                  </div>
-
-                </div>
+                <EnhancedQRCode />
               </div>
 
             </div>

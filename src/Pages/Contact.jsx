@@ -1,209 +1,227 @@
-import React, { useState } from 'react';
-import { User, Mail, MessageCircle, CheckCircle, Send, Sparkles, Phone, MapPin, Clock } from 'lucide-react';
+import React, { useState } from "react";
+import {
+  User,
+  Mail,
+  MessageCircle,
+  CheckCircle,
+  Send,
+  Sparkles,
+  Clock,
+  AlertCircle,
+} from "lucide-react";
 
 const ContactForm = () => {
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: ''
+    name: "",
+    email: "",
+    message: "",
   });
   const [submitted, setSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [focusedField, setFocusedField] = useState(null);
+  const [errors, setErrors] = useState({});
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: null }));
   };
-
-  const handleSubmit = async (e) => {
-  e.preventDefault();
-
-  const isNameValid = getFieldValidation('name', formData.name);
-  const isEmailValid = getFieldValidation('email', formData.email);
-  const isMessageValid = getFieldValidation('message', formData.message);
-
-  if (!isNameValid || !isEmailValid || !isMessageValid) {
-    alert("Please fill out all fields correctly.");
-    return; // Don't proceed if any field is invalid
-  }
-
-  setIsLoading(true);
-  await new Promise(resolve => setTimeout(resolve, 1500));
-  setIsLoading(false);
-  setSubmitted(true);
-  setTimeout(() => {
-    setSubmitted(false);
-    setFormData({ name: '', email: '', message: '' });
-  }, 3000);
-};
-
-
-  const isFilled = (value) => value.trim() !== '';
 
   const getFieldValidation = (field, value) => {
     switch (field) {
-      case 'email':
-        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-      case 'name':
-        return value.trim().length >= 2;
-      case 'message':
-        return value.trim().length >= 10;
+      case "email":
+        if (!value.trim()) return "Email is required.";
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+          return "Please enter a valid email address.";
+        return null;
+      case "name":
+        if (!value.trim()) return "Name is required.";
+        if (value.trim().length < 2)
+          return "Name must be at least 2 characters long.";
+        return null;
+      case "message":
+        if (!value.trim()) return "Message is required.";
+        if (value.trim().length < 10)
+          return "Message must be at least 10 characters long.";
+        return null;
       default:
-        return true;
+        return null;
     }
   };
 
+  const handleSubmit = async () => {
+    const newErrors = {};
+    ["name", "email", "message"].forEach((field) => {
+      const error = getFieldValidation(field, formData[field]);
+      if (error) newErrors[field] = error;
+    });
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) return;
+
+    setIsLoading(true);
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      setSubmitted(true);
+      setFormData({ name: "", email: "", message: "" });
+      setErrors({});
+      setTimeout(() => setSubmitted(false), 3000);
+    } catch {
+      alert("An error occurred while sending your message. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleBlur = (e) => {
+    const { name, value } = e.target;
+    const error = getFieldValidation(name, value);
+    setErrors((prev) => ({ ...prev, [name]: error }));
+    setFocusedField(null);
+  };
+
+  const isFilled = (value) => value.trim() !== "";
+
+  const renderFormField = (
+    name,
+    type = "text",
+    icon,
+    placeholder,
+    isTextArea = false
+  ) => {
+    const IconComponent = icon;
+    return (
+      <div key={name} className="group mb-3">
+        <div className="relative">
+          <div
+            className={`absolute left-4 ${
+              isTextArea ? "top-6" : "top-1/2 -translate-y-1/2"
+            } z-10`}
+          >
+            <IconComponent
+              className={`w-5 h-5 transition-all duration-300 ${
+                focusedField === name || isFilled(formData[name])
+                  ? "text-emerald-500 scale-110"
+                  : "text-gray-400 dark:text-gray-500"
+              }`}
+            />
+          </div>
+          {isTextArea ? (
+            <textarea
+              id={name}
+              name={name}
+              value={formData[name]}
+              onChange={handleChange}
+              onFocus={() => setFocusedField(name)}
+              onBlur={handleBlur}
+              rows={4}
+              className={`peer w-full pl-12 pr-12 py-4 bg-white dark:bg-slate-800 border-2 rounded-xl text-gray-900 dark:text-white placeholder-transparent focus:outline-none transition-all duration-300 text-base shadow-sm hover:shadow-md resize-none
+                ${
+                  errors[name]
+                    ? "border-red-400 focus:border-red-500 bg-red-50 dark:bg-red-900/20 dark:border-red-500"
+                    : focusedField === name
+                    ? "border-emerald-500"
+                    : "border-gray-200 dark:border-slate-600 hover:border-emerald-300 dark:hover:border-emerald-500"
+                }`}
+              placeholder={placeholder}
+            />
+          ) : (
+            <input
+              type={type}
+              id={name}
+              name={name}
+              value={formData[name]}
+              onChange={handleChange}
+              onFocus={() => setFocusedField(name)}
+              onBlur={handleBlur}
+              className={`peer w-full pl-12 pr-12 py-4 bg-white dark:bg-slate-800 border-2 rounded-xl text-gray-900 dark:text-white placeholder-transparent focus:outline-none transition-all duration-300 text-base shadow-sm hover:shadow-md
+                ${
+                  errors[name]
+                    ? "border-red-400 focus:border-red-500 bg-red-50 dark:bg-red-900/20 dark:border-red-500"
+                    : focusedField === name
+                    ? "border-emerald-500"
+                    : "border-gray-200 dark:border-slate-600 hover:border-emerald-300 dark:hover:border-emerald-500"
+                }`}
+              placeholder={placeholder}
+            />
+          )}
+          <label
+            htmlFor={name}
+            className={`absolute left-12 px-2 bg-white dark:bg-slate-800 transition-all duration-300 pointer-events-none font-medium ${
+              focusedField === name || isFilled(formData[name])
+                ? "-top-2 text-xs"
+                : "top-4 text-base"
+            } ${
+              errors[name]
+                ? "text-red-500"
+                : focusedField === name || isFilled(formData[name])
+                ? "text-emerald-600 dark:text-emerald-400"
+                : "text-gray-500 dark:text-gray-400"
+            } peer-focus:-top-2 peer-focus:text-xs
+            ${
+              errors[name]
+                ? "peer-focus:text-red-500"
+                : "peer-focus:text-emerald-600 dark:peer-focus:text-emerald-400"
+            }`}
+          >
+            {placeholder}
+          </label>
+          <div
+            className={`absolute right-4 ${
+              isTextArea ? "top-6" : "top-1/2 -translate-y-1/2"
+            }`}
+          >
+            {errors[name] ? (
+              <AlertCircle className="w-5 h-5 text-red-500" />
+            ) : isFilled(formData[name]) &&
+              getFieldValidation(name, formData[name]) === null ? (
+              <CheckCircle className="w-5 h-5 text-emerald-500" />
+            ) : null}
+          </div>
+        </div>
+        {errors[name] && (
+          <p className="mt-1 text-sm text-red-600 dark:text-red-400 flex items-center gap-1">
+            <AlertCircle className="w-4 h-4" />
+            {errors[name]}
+          </p>
+        )}
+      </div>
+    );
+  };
+
   return (
-    <div className="space-y-6">
-      <div className="relative group">
-        <div className="absolute left-4 top-1/2 -translate-y-1/2 z-10">
-          <User className={`w-5 h-5 transition-colors duration-300 ${
-            focusedField === 'name' || isFilled(formData.name) 
-              ? 'text-emerald-500' 
-              : 'text-gray-400'
-          }`} />
-        </div>
-        <input
-          type="text"
-          id="name"
-          name="name"
-          value={formData.name}
-          onChange={handleChange}
-          onFocus={() => setFocusedField('name')}
-          onBlur={() => setFocusedField(null)}
-          required
-          className="peer w-full pl-12 pr-4 py-4 bg-gray-50/50 dark:bg-slate-700/50 border-2 border-gray-200 dark:border-slate-600 rounded-2xl text-gray-900 dark:text-white placeholder-transparent focus:outline-none focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-700 transition-all duration-300 text-lg"
-          placeholder="Your Name"
-        />
-        <label
-          htmlFor="name"
-          className={`absolute left-12 px-2 bg-white dark:bg-slate-800 transition-all duration-300 pointer-events-none font-medium ${
-            focusedField === 'name' || isFilled(formData.name)
-              ? '-top-3 text-sm text-emerald-600 dark:text-emerald-400'
-              : 'top-4 text-gray-500 dark:text-gray-400'
-          } peer-focus:-top-3 peer-focus:text-sm peer-focus:text-emerald-600 dark:peer-focus:text-emerald-400`}
-        >
-          Your Name
-        </label>
-        {isFilled(formData.name) && getFieldValidation('name', formData.name) && (
-          <div className="absolute right-4 top-1/2 -translate-y-1/2">
-            <CheckCircle className="w-5 h-5 text-emerald-500" />
-          </div>
-        )}
-      </div>
-
-      <div className="relative group">
-        <div className="absolute left-4 top-1/2 -translate-y-1/2 z-10">
-          <Mail className={`w-5 h-5 transition-colors duration-300 ${
-            focusedField === 'email' || isFilled(formData.email) 
-              ? 'text-emerald-500' 
-              : 'text-gray-400'
-          }`} />
-        </div>
-        <input
-          type="email"
-          id="email"
-          name="email"
-          value={formData.email}
-          onChange={handleChange}
-          onFocus={() => setFocusedField('email')}
-          onBlur={() => setFocusedField(null)}
-          required
-          className="peer w-full pl-12 pr-4 py-4 bg-gray-50/50 dark:bg-slate-700/50 border-2 border-gray-200 dark:border-slate-600 rounded-2xl text-gray-900 dark:text-white placeholder-transparent focus:outline-none focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-700 transition-all duration-300 text-lg"
-          placeholder="Your Email"
-        />
-        <label
-          htmlFor="email"
-          className={`absolute left-12 px-2 bg-white dark:bg-slate-800 transition-all duration-300 pointer-events-none font-medium ${
-            focusedField === 'email' || isFilled(formData.email)
-              ? '-top-3 text-sm text-emerald-600 dark:text-emerald-400'
-              : 'top-4 text-gray-500 dark:text-gray-400'
-          } peer-focus:-top-3 peer-focus:text-sm peer-focus:text-emerald-600 dark:peer-focus:text-emerald-400`}
-        >
-          Your Email
-        </label>
-        {isFilled(formData.email) && getFieldValidation('email', formData.email) && (
-          <div className="absolute right-4 top-1/2 -translate-y-1/2">
-            <CheckCircle className="w-5 h-5 text-emerald-500" />
-          </div>
-        )}
-      </div>
-
-      <div className="relative group">
-        <div className="absolute left-4 top-5 z-10">
-          <MessageCircle className={`w-5 h-5 transition-colors duration-300 ${
-            focusedField === 'message' || isFilled(formData.message) 
-              ? 'text-emerald-500' 
-              : 'text-gray-400'
-          }`} />
-        </div>
-        <textarea
-          id="message"
-          name="message"
-          rows="4"
-          value={formData.message}
-          onChange={handleChange}
-          onFocus={() => setFocusedField('message')}
-          onBlur={() => setFocusedField(null)}
-          required
-          className="peer w-full pl-12 pr-4 py-4 bg-gray-50/50 dark:bg-slate-700/50 border-2 border-gray-200 dark:border-slate-600 rounded-2xl text-gray-900 dark:text-white placeholder-transparent focus:outline-none focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-700 transition-all duration-300 text-lg resize-none"
-          placeholder="Your Message"
-        />
-        <label
-          htmlFor="message"
-          className={`absolute left-12 px-2 bg-white dark:bg-slate-800 transition-all duration-300 pointer-events-none font-medium ${
-            focusedField === 'message' || isFilled(formData.message)
-              ? '-top-3 text-sm text-emerald-600 dark:text-emerald-400'
-              : 'top-4 text-gray-500 dark:text-gray-400'
-          } peer-focus:-top-3 peer-focus:text-sm peer-focus:text-emerald-600 dark:peer-focus:text-emerald-400`}
-        >
-          Your Message
-        </label>
-        {isFilled(formData.message) && getFieldValidation('message', formData.message) && (
-          <div className="absolute right-4 top-4">
-            <CheckCircle className="w-5 h-5 text-emerald-500" />
-          </div>
-        )}
-      </div>
-
+    <div className="space-y-5">
+      {renderFormField("name", "text", User, "Your Name")}
+      {renderFormField("email", "email", Mail, "Your Email")}
+      {renderFormField("message", "text", MessageCircle, "Your Message", true)}
       <button
-        type="submit"
+        type="button"
         onClick={handleSubmit}
         disabled={isLoading || submitted}
-        className="group relative w-full overflow-hidden bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-semibold py-4 px-6 rounded-2xl shadow-lg hover:shadow-xl disabled:shadow-md transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] disabled:scale-100"
+        className="group relative w-full bg-gradient-to-r from-emerald-500 to-lime-400 hover:from-emerald-600 hover:to-lime-500 disabled:from-gray-400 disabled:to-gray-400 text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 disabled:opacity-70"
       >
-        <div className="flex items-center justify-center gap-3">
+        <div className="flex items-center justify-center gap-3 relative z-20">
           {isLoading ? (
             <>
               <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              <span className="text-lg">Sending...</span>
+              <span>Sending...</span>
             </>
           ) : submitted ? (
             <>
               <CheckCircle className="w-5 h-5" />
-              <span className="text-lg">Message Sent!</span>
+              <span>Message Sent!</span>
             </>
           ) : (
             <>
-              <Send className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-              <span className="text-lg">Send Message</span>
+              <Send className="w-5 h-5" />
+              <span>Send Message</span>
             </>
           )}
         </div>
-        
-        {!isLoading && !submitted && (
-          <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover:translate-x-full transition-transform duration-1000" />
-        )}
       </button>
-
       {submitted && (
-        <div className="flex items-center justify-center gap-3 p-4 bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-700/50 rounded-2xl">
-          <CheckCircle className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
-          <span className="text-emerald-700 dark:text-emerald-300 font-medium">
+        <div className="flex items-center justify-center gap-3 p-4 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-700/50 rounded-xl animate-fade-in">
+          <CheckCircle className="w-6 h-6 text-emerald-500 dark:text-emerald-400" />
+          <span className="text-green-700 dark:text-green-300 font-medium">
             Thank you! We'll get back to you soon.
           </span>
         </div>
@@ -214,106 +232,89 @@ const ContactForm = () => {
 
 function Contact() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-slate-900 dark:via-slate-800 dark:to-emerald-900/20 px-4 py-12">
-      <button
-        className="absolute top-20 left-4 z-20 group flex items-center gap-2 px-4 py-2 text-green-700 hover:text-green-800 dark:text-green-300 dark:hover:text-green-200 transition-all duration-200 hover:bg-white/60 dark:hover:bg-gray-800/60 rounded-lg backdrop-blur-sm"
-        onClick={() => window.history.back()}
-        type="button"
-      >
-        <svg
-          className="w-5 h-5 transition-transform group-hover:-translate-x-1"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-        </svg>
-        Back
-      </button>
-      <div className="max-w-6xl mx-auto">
-        <div className="grid lg:grid-cols-2 gap-12 items-start">
-          
-          <div className="space-y-8">
-            <div className="text-center lg:text-left">
-              <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-r from-emerald-500 to-green-600 rounded-3xl shadow-xl mb-6">
-                <Sparkles className="w-10 h-10 text-white" />
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-emerald-50 dark:from-green-950 dark:via-slate-900 dark:to-emerald-950 px-4 py-12 sm:py-16 overflow-x-hidden select-none transition-colors duration-300">
+      <div className="max-w-5xl mx-auto">
+        <div className="grid lg:grid-cols-5 gap-10 items-start">
+          {/* Sidebar Info */}
+          <div className="lg:col-span-2 space-y-8">
+            <div>
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-emerald-400 to-lime-400 rounded-2xl shadow-md mb-4">
+                <Sparkles className="w-8 h-8 text-white drop-shadow" />
               </div>
-              
-              <h1 className="text-5xl lg:text-6xl font-bold bg-gradient-to-r from-emerald-600 via-green-600 to-teal-600 dark:from-emerald-400 dark:via-green-400 dark:to-teal-400 bg-clip-text text-transparent mb-4 leading-tight">
+              <h1 className="text-4xl lg:text-5xl font-extrabold bg-gradient-to-r from-emerald-600 to-lime-700 dark:from-emerald-400 dark:to-lime-500 bg-clip-text text-transparent mb-3 leading-tight">
                 Contact Us
               </h1>
-              
-              <div className="w-24 h-1 bg-gradient-to-r from-emerald-500 to-green-600 rounded-full mx-auto lg:mx-0 mb-6"></div>
-              
-              <p className="text-xl text-gray-600 dark:text-gray-300 leading-relaxed mb-8">
-                Have questions, feedback, or need help? We'd love to hear from you. 
-                Fill out the form and we'll get back to you as soon as possible.
+              <div className="w-20 h-1 bg-gradient-to-r from-emerald-400 to-lime-400 rounded-full mb-4"></div>
+              <p className="text-lg text-green-800/90 dark:text-green-200/90 leading-relaxed">
+                Have questions or need help? We'd love to hear from you.
+                <br />
+                Fill out the form and we'll respond quickly.
               </p>
             </div>
-
-            <div className="grid sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-4">
-              <div className="group p-6 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-emerald-100 dark:border-slate-700 hover:border-emerald-300 dark:hover:border-emerald-600 transition-all duration-300 hover:shadow-lg">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/30 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                    <Mail className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+            <div className="space-y-4">
+              <div className="group p-4 bg-white dark:bg-slate-800 rounded-xl border border-green-200 dark:border-emerald-700/50 hover:border-lime-300 dark:hover:border-lime-400/50 shadow-md hover:shadow-lg transition-all duration-300">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-gradient-to-br from-emerald-100 to-lime-100 dark:from-emerald-900/50 dark:to-lime-900/50 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                    <Mail className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-gray-900 dark:text-white mb-1">Email Us</h3>
+                    <h3 className="font-semibold text-green-900 dark:text-green-100 mb-1">
+                      Email Us
+                    </h3>
                     <a
                       href="mailto:support@civix.com"
-                      className="text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors duration-200 font-medium"
+                      className="text-emerald-600 dark:text-emerald-400 hover:text-lime-700 dark:hover:text-lime-300 transition-colors font-medium"
                     >
                       support@civix.com
                     </a>
                   </div>
                 </div>
               </div>
-
-              <div className="group p-6 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-emerald-100 dark:border-slate-700 hover:border-emerald-300 dark:hover:border-emerald-600 transition-all duration-300 hover:shadow-lg">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/30 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                    <Clock className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+              <div className="group p-4 bg-white dark:bg-slate-800 rounded-xl border border-green-200 dark:border-emerald-700/50 hover:border-lime-300 dark:hover:border-lime-400/50 shadow-md hover:shadow-lg transition-all duration-300">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-gradient-to-br from-emerald-100 to-lime-100 dark:from-emerald-900/50 dark:to-lime-900/50 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                    <Clock className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-gray-900 dark:text-white mb-1">Response Time</h3>
-                    <p className="text-gray-600 dark:text-gray-300 font-medium">Within 24 hours</p>
+                    <h3 className="font-semibold text-green-900 dark:text-green-100 mb-1">
+                      Response Time
+                    </h3>
+                    <p className="text-green-700 dark:text-green-300 font-medium">
+                      Within 24 hours
+                    </p>
                   </div>
                 </div>
               </div>
             </div>
-
-            <div className="p-6 bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 rounded-2xl border border-emerald-200/50 dark:border-emerald-700/30">
-              <h3 className="text-lg font-semibold text-emerald-800 dark:text-emerald-300 mb-3">
+            <div className="p-4 bg-gradient-to-br from-green-50 to-lime-50 dark:from-green-950/50 dark:to-lime-950/30 rounded-xl border border-lime-200/50 dark:border-lime-700/30">
+              <h3 className="text-base font-semibold text-emerald-800 dark:text-emerald-200 mb-2">
                 Why Contact Us?
               </h3>
-              <ul className="space-y-2 text-emerald-700 dark:text-emerald-200">
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-emerald-600" />
-                  <span>Technical support and assistance</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-emerald-600" />
-                  <span>Feature requests and feedback</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-emerald-600" />
-                  <span>General inquiries and questions</span>
-                </li>
+              <ul className="space-y-1 text-sm text-emerald-700 dark:text-emerald-300">
+                {[
+                  "Technical support and assistance",
+                  "Feature requests and feedback",
+                  "General inquiries and questions",
+                ].map((txt, idx) => (
+                  <li key={txt} className="flex items-center gap-2">
+                    <CheckCircle className="w-4 h-4 text-lime-600 dark:text-lime-400" />
+                    <span>{txt}</span>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
-
-          <div className="lg:sticky lg:top-8">
-            <div className="bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 dark:border-slate-700/50 p-8">
+          {/* Form */}
+          <div className="lg:col-span-3">
+            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-emerald-100 dark:border-emerald-700/50 p-8 md:p-10">
               <div className="mb-8 text-center">
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                <h2 className="text-2xl font-bold text-emerald-700 dark:text-emerald-300 mb-1">
                   Send us a Message
                 </h2>
-                <p className="text-gray-600 dark:text-gray-400">
-                  We'll respond to you as quickly as possible
+                <p className="text-green-700/80 dark:text-green-300/80">
+                  We'll respond as quickly as possible
                 </p>
               </div>
-              
               <ContactForm />
             </div>
           </div>

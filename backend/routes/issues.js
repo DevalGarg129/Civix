@@ -4,27 +4,16 @@ const issueController = require("../controllers/issues");
 const { verifyToken, isAdmin } = require("../middlewares/validate");
 const { upload } = require("../middlewares/multer.middleware");
 
-// POST: Create a new issue
-// XSS sanitization is now handled by global middleware
-router.post("/", upload.single("file"), async (req, res, next) => {
-  try {
-    await issueController.createIssue(req, res);
-  } catch (err) {
-    next(err);
-  }
-});
 
-// PATCH: Update issue status (Admin only)
-// XSS sanitization is now handled by global middleware
-router.patch("/:id/status", verifyToken, isAdmin, async (req, res, next) => {
-  try {
-    await issueController.updateIssueStatus(req, res);
-  } catch (err) {
-    next(err);
-  }
-});
+router.post("/", upload.single("file"), issueController.createIssue);
+
+
+router.patch("/:id/status", verifyToken, isAdmin, issueController.updateIssueStatus);
 
 // GET: All issues
 router.get("/", issueController.getAllIssues);
+router.get("/:id",issueController.getIssueById)
+router.delete("/issues/:id",verifyToken,isAdmin,issueController. deleteIssue);
+router.patch("/issues/:id",verifyToken,issueController.updateIssue)
 
 module.exports = router;
